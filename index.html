@@ -238,7 +238,7 @@ padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:c
 .rule .cnt{top:4px;right:4px;min-width:18px;height:18px;font-size:10.5px;padding:0 5px}
 @media (min-width:520px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<script>(function(){var B="1795854749";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
+<script>(function(){var B="1796025140";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
 if(!/^[0-9]+$/.test(v)||v===B)return;try{if(sessionStorage.getItem("ycn-up")===v)return;sessionStorage.setItem("ycn-up",v)}catch(e){}
 location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
@@ -580,7 +580,7 @@ function renderSum(){
 const k=curKid(); const t = totals(k); const paid = isPaid(k); const ready = entries(k)!==null;
 $("sum").innerHTML = `<div>
 <div class="lbl">${isKid()?"":esc(kidName(k))+" · "}${monthLabel(S.month)} ${S.month===THIS_MONTH&&!paid?"예상 용돈":"용돈"} ${paid?'<span class="pill paid">지급 완료</span>':""}</div>
-<div class="big num">${ready?krw(t.pay):"…"}</div>
+${paid?(()=>{const led=S.ledger[ledgerKey(k,S.month)]; return `<div class="big num">남은 금액 0원</div><div class="lbl">${esc(led.paidAt||"")} ${krw(Number(led.total)||0)} 지급 완료${led.by?" · "+esc(led.by):""}</div>`;})():`<div class="big num">${ready?krw(t.pay):"…"}</div>`}
 ${t.wn?`<div class="lbl waitc">승인 대기 ${t.wn}건 (${won(t.w)}) 은 아직 미반영</div>`:""}
 </div>
 <div class="parts num"><span class="lbl">기본 ${krw(t.base)}</span><span class="plus">상점 ${won(t.p)}</span><span class="minus">벌점 ${won(t.m)}</span>${t.bop?`<span class="plus">보너스 ${won(t.bop)}</span>`:""}${t.bon?`<span class="minus">벌칙 ${won(t.bon)}</span>`:""}</div>`;
