@@ -21,6 +21,13 @@ html body{height:100%;overflow:hidden;display:flex;flex-direction:column;padding
  padding:max(4px,var(--sat)) max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
 html body .tabs{position:relative!important;bottom:auto!important;flex:none;background:var(--solid)!important;-webkit-backdrop-filter:none;backdrop-filter:none;
  padding-bottom:max(6px,calc(var(--sab) - 14px))!important}
+/* 컴퓨터 웹브라우저: 화면 가운데에 휴대폰 크기 틀로 보여 줘요. (transform 덕분에 팝업·알림도 틀 안에 떠요) */
+@media (min-width:700px) and (hover:hover) and (pointer:fine){
+html{background:#1c222c!important;display:flex;align-items:center;justify-content:center}
+html body{width:430px;height:min(932px,calc(100vh - 40px));flex:none;margin:auto;border-radius:36px;
+ box-shadow:0 0 0 10px #0b0e13,0 24px 60px rgba(0,0,0,.5);transform:translateZ(0);overflow:hidden;background:var(--bg)}
+html body .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -238,7 +245,7 @@ padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:c
 .rule .cnt{top:4px;right:4px;min-width:18px;height:18px;font-size:10.5px;padding:0 5px}
 @media (min-width:520px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<script>(function(){var B="1796025140";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
+<script>(function(){var B="1796110712";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
 if(!/^[0-9]+$/.test(v)||v===B)return;try{if(sessionStorage.getItem("ycn-up")===v)return;sessionStorage.setItem("ycn-up",v)}catch(e){}
 location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
