@@ -245,7 +245,7 @@ padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:c
 .rule .cnt{top:4px;right:4px;min-width:18px;height:18px;font-size:10.5px;padding:0 5px}
 @media (min-width:520px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<script>(function(){var B="1796117252";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
+<script>(function(){var B="1796133715";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
 if(!/^[0-9]+$/.test(v)||v===B)return;try{if(sessionStorage.getItem("ycn-up")===v)return;sessionStorage.setItem("ycn-up",v)}catch(e){}
 location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
@@ -452,7 +452,8 @@ if(b.off) continue; const amt=Number(b.amount)||0;
 if(b.type==="noMinus"){
 if(b.from && S.month<b.from) continue;
 if(!es.length) continue; const ok=!es.some(e=>e.amount<0);
-out.push({label:b.label,total:ok?amt:0,note:ok?(live?"지금까지 벌점 없음 · 말일까지 유지하면 지급":"달성"):"벌점이 있어 미달성"});
+const early=live&&addDays(TODAY,1).slice(0,7)===S.month;   // 말일 전엔 합계에 넣지 않고 '예정'으로만 보여줘요
+out.push({label:b.label,total:ok&&!early?amt:0,soon:ok&&early?amt:0,note:ok?(early?`지금까지 벌점 없음 · 말일까지 유지하면 ${won(amt)}원`:"달성"):"벌점이 있어 미달성"});
 }else if(b.type==="weekly"){
 const wk={}; for(const e of es) if(e.ruleId===b.ruleId) wk[weekKey(e.date)]=(wk[weekKey(e.date)]||0)+1;
 if(b.per){ // 주 N회 이상이면 그 주 횟수 × per원 (최대 cap회), 주마다 따로 계산
@@ -483,10 +484,10 @@ for(const e of entries(k)||[]){ const s=status(e);
 if(s==="ok"){ if(e.amount>0)p+=e.amount; else m+=e.amount; }
 else if(s==="pending"){ w+=e.amount; wn++; } }
 const base = kidBase(k);
-const bl=bonusList(k); const bo=bl.reduce((a,b)=>a+b.total,0); const bop=bl.filter(b=>b.total>0).reduce((a,b)=>a+b.total,0); const bon=bo-bop;
+const bl=bonusList(k); const bo=bl.reduce((a,b)=>a+b.total,0); const bop=bl.filter(b=>b.total>0).reduce((a,b)=>a+b.total,0); const bon=bo-bop; const soon=bl.reduce((a,b)=>a+(b.soon||0),0);
 let pay = base+p+m+bo; const raw = pay;
 if(S.config?.floorZero!==false && pay<0) pay=0;
-return {p,m,base,pay,raw,w,wn,bo,bl,bop,bon};
+return {p,m,base,pay,raw,w,wn,bo,bl,bop,bon,soon};
 }
 const pendingCount = k => (S.ent[k]||[]).filter(e=>status(e)==="pending").length;
 function monthAdd(k,d){ let [y,m]=k.split("-").map(Number); m+=d; while(m<1){m+=12;y--} while(m>12){m-=12;y++} return y+"-"+pad(m); }
@@ -590,7 +591,7 @@ $("sum").innerHTML = `<div>
 ${paid?(()=>{const led=S.ledger[ledgerKey(k,S.month)]; return `<div class="big num">남은 금액 0원</div><div class="lbl">${esc(led.paidAt||"")} ${krw(Number(led.total)||0)} 지급 완료${led.by?" · "+esc(led.by):""}</div>`;})():`<div class="big num">${ready?krw(t.pay):"…"}</div>`}
 ${t.wn?`<div class="lbl waitc">승인 대기 ${t.wn}건 (${won(t.w)}) 은 아직 미반영</div>`:""}
 </div>
-<div class="parts num"><span class="lbl">기본 ${krw(t.base)}</span><span class="plus">상점 ${won(t.p)}</span><span class="minus">벌점 ${won(t.m)}</span>${t.bop?`<span class="plus">보너스 ${won(t.bop)}</span>`:""}${t.bon?`<span class="minus">벌칙 ${won(t.bon)}</span>`:""}</div>`;
+<div class="parts num"><span class="lbl">기본 ${krw(t.base)}</span><span class="plus">상점 ${won(t.p)}</span><span class="minus">벌점 ${won(t.m)}</span>${t.bop?`<span class="plus">보너스 ${won(t.bop)}</span>`:""}${t.bon?`<span class="minus">벌칙 ${won(t.bon)}</span>`:""}${t.soon?`<span class="lbl">보너스 예정 ${won(t.soon)}</span>`:""}</div>`;
 }
 function renderBanner(){
 let msg="";
@@ -681,7 +682,7 @@ const t = totals(k); const led = S.ledger[ledgerKey(k,S.month)];
 let h = `<div class="stack" style="gap:12px"><div class="card"><div class="srow"><span>기본 용돈${isVac(k)?" (방학)":""}</span><span class="num">${krw(t.base)}</span></div>`;
 for(const r of rows) h += `<div class="srow"><span>${esc(r.label)} <span class="x num">× ${r.n}</span></span><span class="num ${r.amount>0?"plus":"minus"}">${won(r.amount*r.n)}</span></div>`;
 if(!rows.length) h += `<div class="srow"><span class="x">이달 반영된 상벌 기록 없음</span><span></span></div>`;
-for(const b of t.bl) h += `<div class="srow"><span><span class="pill ${b.total>0?"ok":b.total<0?"no":""}">${b.pen?"벌칙":"보너스"}</span> ${esc(b.label)}<br><span class="x">${esc(b.note)}</span></span><span class="num ${b.total>0?"plus":b.total<0?"minus":"x"}">${b.total?won(b.total):"0"}</span></div>`;
+for(const b of t.bl) h += `<div class="srow"><span><span class="pill ${b.total>0?"ok":b.total<0?"no":""}">${b.pen?"벌칙":"보너스"}</span> ${esc(b.label)}<br><span class="x">${esc(b.note)}</span></span><span class="num ${b.total>0?"plus":b.total<0?"minus":"x"}">${b.total?won(b.total):b.soon?`<span style="white-space:nowrap">예정 ${won(b.soon)}</span>`:"0"}</span></div>`;
 if(t.raw<0 && t.pay===0) h += `<div class="srow"><span class="x">계산 결과 ${krw(t.raw)} → 0원 처리</span><span></span></div>`;
 h += `<div class="srow total"><span>${esc(kidName(k))} 지급액</span><span class="num">${krw(t.pay)}</span></div></div>`;
 if(t.wn) h += `<div class="banner wait">승인 대기 ${t.wn}건(${won(t.w)})은 아직 포함되지 않았어요.</div>`;

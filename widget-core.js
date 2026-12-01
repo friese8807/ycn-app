@@ -29,7 +29,7 @@ function compute(cur, prev, kid) {
     if (b.off) continue; const amt = Number(b.amount) || 0;
     if (b.type === "noMinus") {
       if (b.from && month < b.from) continue;
-      if (!ok.length) continue; if (!ok.some(e => e.amount < 0)) bo += amt;
+      if (!ok.length) continue; if (live && addDays(today, 1).slice(0, 7) === month) continue; /* 말일 전엔 예정이라 빼요 */ if (!ok.some(e => e.amount < 0)) bo += amt;
     } else if (b.type === "weekly") {
       const wk = {}; for (const e of ok) if (e.ruleId === b.ruleId) wk[weekKey(e.date)] = (wk[weekKey(e.date)] || 0) + 1;
       if (b.per) { const min = Number(b.min) || 1, cap = Number(b.cap) || 99; for (const n of Object.values(wk)) if (n >= min) bo += Math.min(n, cap) * (Number(b.per) || 0); continue; }
