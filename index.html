@@ -245,7 +245,7 @@ padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:c
 .rule .cnt{top:4px;right:4px;min-width:18px;height:18px;font-size:10.5px;padding:0 5px}
 @media (min-width:520px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<script>(function(){var B="1796111625";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
+<script>(function(){var B="1796117252";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
 if(!/^[0-9]+$/.test(v)||v===B)return;try{if(sessionStorage.getItem("ycn-up")===v)return;sessionStorage.setItem("ycn-up",v)}catch(e){}
 location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
@@ -326,7 +326,7 @@ del(k){ try{ localStorage.removeItem(k); }catch(e){} }
    그래서 로그인 정보를 바깥 페이지(github.io)에도 맡기고, 다음에 열 때 돌려받아요. */
 const TOP_ORIGINS = ["https://friese8807.github.io"];
 let topOrigin = null;
-try{ const ao=location.ancestorOrigins; if(ao&&ao.length){ const o=ao[ao.length-1]; if(TOP_ORIGINS.includes(o)) topOrigin=o; } }catch(e){}
+try{ const ao=location.ancestorOrigins; if(ao&&ao.length){ const o=ao[ao.length-1]; if(TOP_ORIGINS.includes(o)&&o!==location.origin) topOrigin=o; } }catch(e){}
 /* 구글 주소로 바로 열 때: 로그인 정보를 주소 끝(#)에 넣어 홈 화면 바로가기에 함께 저장돼요. */
 const enc = o => { try{ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }catch(e){ return ""; } };
 const dec = t => { try{ return JSON.parse(decodeURIComponent(escape(atob(t)))); }catch(e){ return null; } };
