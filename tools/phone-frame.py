@@ -1,7 +1,7 @@
 # 컴퓨터 웹브라우저용 아이폰 틀 + 주간/야간 버튼을 index.html 의 <meta charset> 바로 뒤에 넣는다.
 # 사용: python3 -I inject.py 앱1/index.html 앱2/index.html ...   (이미 들어 있으면 새 판으로 바꿔 끼움)
 import sys, json, re
-VER = 'phone-frame v3'
+VER = 'phone-frame v4'
 WRAP = r'''<meta name="viewport" content="width=device-width,initial-scale=1"><title>…</title><style>
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:radial-gradient(ellipse at 50% 30%,#2a3240,#12161d 70%);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
@@ -30,12 +30,17 @@ var mode;try{mode=localStorage.getItem(K)}catch(e){}if(mode!=="light"&&mode!=="d
 f.src=location.href;
 function clk(){var d=new Date();tm.textContent=d.getHours()+":"+("0"+d.getMinutes()).slice(-2);}clk();setInterval(clk,10000);
 /* 주간/야간: 앱 CSS의 (prefers-color-scheme) 조건을 골라 둔 쪽으로 바꿔 끼워요. (같은 사이트라 틀에서 바꿀 수 있음) */
-var ORIG=new WeakMap(),RX=/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g;
+var ORIG=new WeakMap(),dk=false,inv=false,RX=/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g;
 function fix(rules){for(var i=0;i<rules.length;i++){var r=rules[i];if(r.media&&r.cssRules){var o=ORIG.get(r);if(o===undefined){o=r.media.mediaText;ORIG.set(r,o);}
-if(RX.test(o)){RX.lastIndex=0;var n=o.replace(RX,function(_,w){return w===mode?"(min-width:0px)":"(max-width:0.01px)";});if(r.media.mediaText!==n)r.media.mediaText=n;}RX.lastIndex=0;}
+if(RX.test(o)){RX.lastIndex=0;dk=true;var n=o.replace(RX,function(_,w){return w===mode?"(min-width:0px)":"(max-width:0.01px)";});if(r.media.mediaText!==n)r.media.mediaText=n;}RX.lastIndex=0;}
 if(r.cssRules)try{fix(r.cssRules)}catch(e){}}}
 function theme(){try{var d=f.contentDocument;if(!d)return;for(var i=0;i<d.styleSheets.length;i++){try{fix(d.styleSheets[i].cssRules)}catch(e){}}
-d.documentElement.style.colorScheme=mode;}catch(e){}}
+/* 앱에 어두운 화면이 없으면 야간엔 색을 반전해요(사진·그림은 원래 색). */
+inv=mode==="dark"&&!dk;var st=d.getElementById("pf-inv"),h=d.documentElement;
+if(inv&&!st){st=d.createElement("style");st.id="pf-inv";st.textContent="html{filter:invert(1) hue-rotate(180deg)}img,video,canvas,picture,iframe{filter:invert(1) hue-rotate(180deg)}";d.head.appendChild(st);
+var b=getComputedStyle(h).backgroundColor;if(!b||b==="transparent"||/rgba\(.*,\s*0\)$/.test(b))b=d.body&&getComputedStyle(d.body).backgroundColor;h.style.backgroundColor=(b&&b!=="transparent"&&!/rgba\(.*,\s*0\)$/.test(b))?b:"#fff";}
+if(!inv&&st){st.remove();h.style.backgroundColor="";}
+h.style.colorScheme=inv?"light":mode;}catch(e){}}
 [].forEach.call(document.querySelectorAll(".tg button"),function(b){b.setAttribute("aria-pressed",b.dataset.m===mode);
 b.onclick=function(){mode=b.dataset.m;try{localStorage.setItem(K,mode)}catch(e){}[].forEach.call(document.querySelectorAll(".tg button"),function(x){x.setAttribute("aria-pressed",x===b);});theme();col();};});
 f.addEventListener("load",function(){try{var d=f.contentDocument;document.title=d.title;var s=d.createElement("style");
@@ -43,7 +48,7 @@ s.textContent="*{scrollbar-width:none}*::-webkit-scrollbar{display:none}";d.head
 var ic=d.querySelector('link[rel~="icon"],link[rel="apple-touch-icon"]');if(ic){var l=document.createElement("link");l.rel="icon";l.href=ic.href;document.head.appendChild(l);}}catch(e){}theme();});
 function col(){try{var d=f.contentDocument;if(!d||!d.body)return;var c="";
 [d.body,d.documentElement].some(function(el){var v=getComputedStyle(el).backgroundColor;if(v&&v!=="transparent"&&!/rgba\(.*,\s*0\)$/.test(v)){c=v;return true;}});
-if(!c)c=mode==="dark"?"rgb(0,0,0)":"rgb(255,255,255)";sc.style.background=c;var m=c.match(/\d+(\.\d+)?/g)||[255,255,255];
+if(!c)c=mode==="dark"?"rgb(0,0,0)":"rgb(255,255,255)";var m=(c.match(/\d+(\.\d+)?/g)||[255,255,255]).slice(0,3).map(Number);if(inv){m=m.map(function(v){return 255-v;});c="rgb("+m.join(",")+")";}sc.style.background=c;
 sc.style.color=(0.299*m[0]+0.587*m[1]+0.114*m[2])>150?"#000":"#fff";}catch(e){}}
 setInterval(function(){theme();col();},700);
 </script><plaintext style="display:none">'''
