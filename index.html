@@ -21,12 +21,19 @@ html body{height:100%;overflow:hidden;display:flex;flex-direction:column;padding
  padding:max(4px,var(--sat)) max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
 html body .tabs{position:relative!important;bottom:auto!important;flex:none;background:var(--solid)!important;-webkit-backdrop-filter:none;backdrop-filter:none;
  padding-bottom:max(6px,calc(var(--sab) - 14px))!important}
-/* 컴퓨터 웹브라우저: 화면 가운데에 휴대폰 크기 틀로 보여 줘요. (transform 덕분에 팝업·알림도 틀 안에 떠요) */
+/* 컴퓨터 웹브라우저: 화면 가운데에 아이폰 모양 틀로 보여 줘요. (transform 덕분에 팝업·알림도 틀 안에 떠요) */
 @media (min-width:700px) and (hover:hover) and (pointer:fine){
-html{background:#1c222c!important;display:flex;align-items:center;justify-content:center}
-html body{width:430px;height:min(932px,calc(100vh - 40px));flex:none;margin:auto;border-radius:36px;
- box-shadow:0 0 0 10px #0b0e13,0 24px 60px rgba(0,0,0,.5);transform:translateZ(0);overflow:hidden;background:var(--bg)}
+html{--ph:min(932px,calc(100vh - 64px));background:radial-gradient(ellipse at 50% 30%,#2a3240,#12161d 70%)!important;display:flex;align-items:center;justify-content:center}
+:root{--sat:54px!important;--sab:34px!important}
+html::before{content:"";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:454px;height:calc(var(--ph) + 24px);border-radius:68px;
+ background:linear-gradient(135deg,#5b5f66,#2b2e33 35%,#1a1c20 65%,#4a4e55);box-shadow:inset 0 0 0 2px #6d7178,inset 0 0 0 5px #0a0a0b,0 30px 80px rgba(0,0,0,.55)}
+html::after{content:"";position:fixed;left:calc(50% - 230px);top:calc(50% - var(--ph)/2 + 110px);width:4px;height:34px;border-radius:2px 0 0 2px;background:#3a3d42;
+ box-shadow:0 70px 0 0 #3a3d42,0 140px 0 0 #3a3d42,456px 110px 0 0 #3a3d42,456px 140px 0 0 #3a3d42}
+html body{width:430px;height:var(--ph);flex:none;margin:auto;border-radius:56px;transform:translateZ(0);overflow:hidden;background:var(--bg);position:relative;z-index:1}
+html body::before{content:"";position:fixed;left:50%;top:11px;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000;z-index:100;pointer-events:none}
+html body::after{content:"";position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:136px;height:5px;border-radius:3px;background:var(--ink);opacity:.85;z-index:100;pointer-events:none}
 html body .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+*{scrollbar-width:none} *::-webkit-scrollbar{display:none}
 }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -245,7 +252,7 @@ padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:c
 .rule .cnt{top:4px;right:4px;min-width:18px;height:18px;font-size:10.5px;padding:0 5px}
 @media (min-width:520px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<script>(function(){var B="1796110712";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
+<script>(function(){var B="1796111129";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
 if(!/^[0-9]+$/.test(v)||v===B)return;try{if(sessionStorage.getItem("ycn-up")===v)return;sessionStorage.setItem("ycn-up",v)}catch(e){}
 location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
