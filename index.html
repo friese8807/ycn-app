@@ -2,14 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>/* phone-frame v3 */
+<script>/* phone-frame v4 */
 /* 컴퓨터 웹브라우저(마우스·넓은 창)에서는 아이폰 모양 틀 안에 이 앱을 띄워요(위에 주간/야간 버튼). 휴대폰·홈 화면 앱은 그대로.
    나머지 원래 페이지는 <plaintext> 로 막아 두 번 실행되지 않게 하고, 틀 안 iframe 이 같은 주소를 다시 열어요. */
 (function(){try{if(window.top!==window.self||!matchMedia("(min-width:700px) and (hover:hover) and (pointer:fine)").matches)return;}catch(e){return;}
-var h="<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>…<\/title><style>\nhtml,body{margin:0;height:100%;overflow:hidden}\nbody{background:radial-gradient(ellipse at 50% 30%,#2a3240,#12161d 70%);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",system-ui,sans-serif}\n.tg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}\n.tg button{all:unset;cursor:pointer;padding:7px 16px;border-radius:999px;color:#c9d1dc;font-size:14px;font-weight:600}\n.tg button:hover{color:#fff}.tg button[aria-pressed=\"true\"]{background:#fff;color:#111}\n.ph{--h:min(932px,calc(100vh - 110px));position:relative;flex:none;width:454px;height:calc(var(--h) + 24px);border-radius:68px;\n background:linear-gradient(135deg,#5b5f66,#2b2e33 35%,#1a1c20 65%,#4a4e55);box-shadow:inset 0 0 0 2px #6d7178,inset 0 0 0 5px #0a0a0b,0 30px 80px rgba(0,0,0,.55)}\n.ph::after{content:\"\";position:absolute;left:-4px;top:110px;width:4px;height:34px;border-radius:2px 0 0 2px;background:#3a3d42;\n box-shadow:0 70px 0 0 #3a3d42,0 140px 0 0 #3a3d42,458px 110px 0 0 #3a3d42,458px 140px 0 0 #3a3d42}\n.sc{position:absolute;inset:12px;border-radius:56px;overflow:hidden;background:#fff;color:#000;display:flex;flex-direction:column}\n.sb{flex:none;height:54px;position:relative;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0 50px;box-sizing:border-box;font-weight:600;font-size:16px}\n.sb i{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000}\n.sb svg{display:block}\niframe{flex:1 1 auto;min-height:0;border:0;width:100%;display:block;background:transparent}\n.hb{flex:none;height:26px;position:relative}.hb::after{content:\"\";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:136px;height:5px;border-radius:3px;background:currentColor;opacity:.85}\n<\/style><body><div class=\"tg\" role=\"group\" aria-label=\"화면 밝기\"><button data-m=\"light\">☀️ 주간<\/button><button data-m=\"dark\">🌙 야간<\/button><\/div>\n<div class=\"ph\"><div class=\"sc\" id=\"sc\"><div class=\"sb\"><span id=\"tm\"><\/span><i><\/i>\n<svg width=\"68\" height=\"13\" viewBox=\"0 0 68 13\" fill=\"currentColor\"><rect x=\"0\" y=\"8\" width=\"3\" height=\"4\" rx=\"1\"/><rect x=\"5\" y=\"6\" width=\"3\" height=\"6\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"3\" height=\"9\" rx=\"1\"/><rect x=\"15\" y=\"0\" width=\"3\" height=\"12\" rx=\"1\"/>\n<path d=\"M30 3.2a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM32.6 6a5.3 5.3 0 0 1 6.8 0L36 9.6z\"/>\n<rect x=\"44.5\" y=\"1\" width=\"20\" height=\"10.5\" rx=\"3\" fill=\"none\" stroke=\"currentColor\" opacity=\".45\"/><rect x=\"46.5\" y=\"3\" width=\"16\" height=\"6.5\" rx=\"1.6\"/><rect x=\"65.5\" y=\"4.3\" width=\"1.6\" height=\"4\" rx=\".8\" opacity=\".45\"/><\/svg>\n<\/div><iframe id=\"f\" allow=\"geolocation; camera; microphone; clipboard-read; clipboard-write; web-share; fullscreen\"><\/iframe><div class=\"hb\"><\/div><\/div><\/div>\n<script>\nvar f=document.getElementById(\"f\"),sc=document.getElementById(\"sc\"),tm=document.getElementById(\"tm\"),K=\"pf-theme\",sys=matchMedia(\"(prefers-color-scheme: dark)\");\nvar mode;try{mode=localStorage.getItem(K)}catch(e){}if(mode!==\"light\"&&mode!==\"dark\")mode=sys.matches?\"dark\":\"light\";\nf.src=location.href;\nfunction clk(){var d=new Date();tm.textContent=d.getHours()+\":\"+(\"0\"+d.getMinutes()).slice(-2);}clk();setInterval(clk,10000);\n/* 주간/야간: 앱 CSS의 (prefers-color-scheme) 조건을 골라 둔 쪽으로 바꿔 끼워요. (같은 사이트라 틀에서 바꿀 수 있음) */\nvar ORIG=new WeakMap(),RX=/\\(\\s*prefers-color-scheme\\s*:\\s*(dark|light)\\s*\\)/g;\nfunction fix(rules){for(var i=0;i<rules.length;i++){var r=rules[i];if(r.media&&r.cssRules){var o=ORIG.get(r);if(o===undefined){o=r.media.mediaText;ORIG.set(r,o);}\nif(RX.test(o)){RX.lastIndex=0;var n=o.replace(RX,function(_,w){return w===mode?\"(min-width:0px)\":\"(max-width:0.01px)\";});if(r.media.mediaText!==n)r.media.mediaText=n;}RX.lastIndex=0;}\nif(r.cssRules)try{fix(r.cssRules)}catch(e){}}}\nfunction theme(){try{var d=f.contentDocument;if(!d)return;for(var i=0;i<d.styleSheets.length;i++){try{fix(d.styleSheets[i].cssRules)}catch(e){}}\nd.documentElement.style.colorScheme=mode;}catch(e){}}\n[].forEach.call(document.querySelectorAll(\".tg button\"),function(b){b.setAttribute(\"aria-pressed\",b.dataset.m===mode);\nb.onclick=function(){mode=b.dataset.m;try{localStorage.setItem(K,mode)}catch(e){}[].forEach.call(document.querySelectorAll(\".tg button\"),function(x){x.setAttribute(\"aria-pressed\",x===b);});theme();col();};});\nf.addEventListener(\"load\",function(){try{var d=f.contentDocument;document.title=d.title;var s=d.createElement(\"style\");\ns.textContent=\"*{scrollbar-width:none}*::-webkit-scrollbar{display:none}\";d.head.appendChild(s);\nvar ic=d.querySelector('link[rel~=\"icon\"],link[rel=\"apple-touch-icon\"]');if(ic){var l=document.createElement(\"link\");l.rel=\"icon\";l.href=ic.href;document.head.appendChild(l);}}catch(e){}theme();});\nfunction col(){try{var d=f.contentDocument;if(!d||!d.body)return;var c=\"\";\n[d.body,d.documentElement].some(function(el){var v=getComputedStyle(el).backgroundColor;if(v&&v!==\"transparent\"&&!/rgba\\(.*,\\s*0\\)$/.test(v)){c=v;return true;}});\nif(!c)c=mode===\"dark\"?\"rgb(0,0,0)\":\"rgb(255,255,255)\";sc.style.background=c;var m=c.match(/\\d+(\\.\\d+)?/g)||[255,255,255];\nsc.style.color=(0.299*m[0]+0.587*m[1]+0.114*m[2])>150?\"#000\":\"#fff\";}catch(e){}}\nsetInterval(function(){theme();col();},700);\n<\/script><plaintext style=\"display:none\">";
+var h="<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>…<\/title><style>\nhtml,body{margin:0;height:100%;overflow:hidden}\nbody{background:radial-gradient(ellipse at 50% 30%,#2a3240,#12161d 70%);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",system-ui,sans-serif}\n.tg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}\n.tg button{all:unset;cursor:pointer;padding:7px 16px;border-radius:999px;color:#c9d1dc;font-size:14px;font-weight:600}\n.tg button:hover{color:#fff}.tg button[aria-pressed=\"true\"]{background:#fff;color:#111}\n.ph{--h:min(932px,calc(100vh - 110px));position:relative;flex:none;width:454px;height:calc(var(--h) + 24px);border-radius:68px;\n background:linear-gradient(135deg,#5b5f66,#2b2e33 35%,#1a1c20 65%,#4a4e55);box-shadow:inset 0 0 0 2px #6d7178,inset 0 0 0 5px #0a0a0b,0 30px 80px rgba(0,0,0,.55)}\n.ph::after{content:\"\";position:absolute;left:-4px;top:110px;width:4px;height:34px;border-radius:2px 0 0 2px;background:#3a3d42;\n box-shadow:0 70px 0 0 #3a3d42,0 140px 0 0 #3a3d42,458px 110px 0 0 #3a3d42,458px 140px 0 0 #3a3d42}\n.sc{position:absolute;inset:12px;border-radius:56px;overflow:hidden;background:#fff;color:#000;display:flex;flex-direction:column}\n.sb{flex:none;height:54px;position:relative;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0 50px;box-sizing:border-box;font-weight:600;font-size:16px}\n.sb i{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000}\n.sb svg{display:block}\niframe{flex:1 1 auto;min-height:0;border:0;width:100%;display:block;background:transparent}\n.hb{flex:none;height:26px;position:relative}.hb::after{content:\"\";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:136px;height:5px;border-radius:3px;background:currentColor;opacity:.85}\n<\/style><body><div class=\"tg\" role=\"group\" aria-label=\"화면 밝기\"><button data-m=\"light\">☀️ 주간<\/button><button data-m=\"dark\">🌙 야간<\/button><\/div>\n<div class=\"ph\"><div class=\"sc\" id=\"sc\"><div class=\"sb\"><span id=\"tm\"><\/span><i><\/i>\n<svg width=\"68\" height=\"13\" viewBox=\"0 0 68 13\" fill=\"currentColor\"><rect x=\"0\" y=\"8\" width=\"3\" height=\"4\" rx=\"1\"/><rect x=\"5\" y=\"6\" width=\"3\" height=\"6\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"3\" height=\"9\" rx=\"1\"/><rect x=\"15\" y=\"0\" width=\"3\" height=\"12\" rx=\"1\"/>\n<path d=\"M30 3.2a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM32.6 6a5.3 5.3 0 0 1 6.8 0L36 9.6z\"/>\n<rect x=\"44.5\" y=\"1\" width=\"20\" height=\"10.5\" rx=\"3\" fill=\"none\" stroke=\"currentColor\" opacity=\".45\"/><rect x=\"46.5\" y=\"3\" width=\"16\" height=\"6.5\" rx=\"1.6\"/><rect x=\"65.5\" y=\"4.3\" width=\"1.6\" height=\"4\" rx=\".8\" opacity=\".45\"/><\/svg>\n<\/div><iframe id=\"f\" allow=\"geolocation; camera; microphone; clipboard-read; clipboard-write; web-share; fullscreen\"><\/iframe><div class=\"hb\"><\/div><\/div><\/div>\n<script>\nvar f=document.getElementById(\"f\"),sc=document.getElementById(\"sc\"),tm=document.getElementById(\"tm\"),K=\"pf-theme\",sys=matchMedia(\"(prefers-color-scheme: dark)\");\nvar mode;try{mode=localStorage.getItem(K)}catch(e){}if(mode!==\"light\"&&mode!==\"dark\")mode=sys.matches?\"dark\":\"light\";\nf.src=location.href;\nfunction clk(){var d=new Date();tm.textContent=d.getHours()+\":\"+(\"0\"+d.getMinutes()).slice(-2);}clk();setInterval(clk,10000);\n/* 주간/야간: 앱 CSS의 (prefers-color-scheme) 조건을 골라 둔 쪽으로 바꿔 끼워요. (같은 사이트라 틀에서 바꿀 수 있음) */\nvar ORIG=new WeakMap(),dk=false,inv=false,RX=/\\(\\s*prefers-color-scheme\\s*:\\s*(dark|light)\\s*\\)/g;\nfunction fix(rules){for(var i=0;i<rules.length;i++){var r=rules[i];if(r.media&&r.cssRules){var o=ORIG.get(r);if(o===undefined){o=r.media.mediaText;ORIG.set(r,o);}\nif(RX.test(o)){RX.lastIndex=0;dk=true;var n=o.replace(RX,function(_,w){return w===mode?\"(min-width:0px)\":\"(max-width:0.01px)\";});if(r.media.mediaText!==n)r.media.mediaText=n;}RX.lastIndex=0;}\nif(r.cssRules)try{fix(r.cssRules)}catch(e){}}}\nfunction theme(){try{var d=f.contentDocument;if(!d)return;for(var i=0;i<d.styleSheets.length;i++){try{fix(d.styleSheets[i].cssRules)}catch(e){}}\n/* 앱에 어두운 화면이 없으면 야간엔 색을 반전해요(사진·그림은 원래 색). */\ninv=mode===\"dark\"&&!dk;var st=d.getElementById(\"pf-inv\"),h=d.documentElement;\nif(inv&&!st){st=d.createElement(\"style\");st.id=\"pf-inv\";st.textContent=\"html{filter:invert(1) hue-rotate(180deg)}img,video,canvas,picture,iframe{filter:invert(1) hue-rotate(180deg)}\";d.head.appendChild(st);\nvar b=getComputedStyle(h).backgroundColor;if(!b||b===\"transparent\"||/rgba\\(.*,\\s*0\\)$/.test(b))b=d.body&&getComputedStyle(d.body).backgroundColor;h.style.backgroundColor=(b&&b!==\"transparent\"&&!/rgba\\(.*,\\s*0\\)$/.test(b))?b:\"#fff\";}\nif(!inv&&st){st.remove();h.style.backgroundColor=\"\";}\nh.style.colorScheme=inv?\"light\":mode;}catch(e){}}\n[].forEach.call(document.querySelectorAll(\".tg button\"),function(b){b.setAttribute(\"aria-pressed\",b.dataset.m===mode);\nb.onclick=function(){mode=b.dataset.m;try{localStorage.setItem(K,mode)}catch(e){}[].forEach.call(document.querySelectorAll(\".tg button\"),function(x){x.setAttribute(\"aria-pressed\",x===b);});theme();col();};});\nf.addEventListener(\"load\",function(){try{var d=f.contentDocument;document.title=d.title;var s=d.createElement(\"style\");\ns.textContent=\"*{scrollbar-width:none}*::-webkit-scrollbar{display:none}\";d.head.appendChild(s);\nvar ic=d.querySelector('link[rel~=\"icon\"],link[rel=\"apple-touch-icon\"]');if(ic){var l=document.createElement(\"link\");l.rel=\"icon\";l.href=ic.href;document.head.appendChild(l);}}catch(e){}theme();});\nfunction col(){try{var d=f.contentDocument;if(!d||!d.body)return;var c=\"\";\n[d.body,d.documentElement].some(function(el){var v=getComputedStyle(el).backgroundColor;if(v&&v!==\"transparent\"&&!/rgba\\(.*,\\s*0\\)$/.test(v)){c=v;return true;}});\nif(!c)c=mode===\"dark\"?\"rgb(0,0,0)\":\"rgb(255,255,255)\";var m=(c.match(/\\d+(\\.\\d+)?/g)||[255,255,255]).slice(0,3).map(Number);if(inv){m=m.map(function(v){return 255-v;});c=\"rgb(\"+m.join(\",\")+\")\";}sc.style.background=c;\nsc.style.color=(0.299*m[0]+0.587*m[1]+0.114*m[2])>150?\"#000\":\"#fff\";}catch(e){}}\nsetInterval(function(){theme();col();},700);\n<\/script><plaintext style=\"display:none\">";
 document.write(h);})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
 <title>윤호, 채원이네</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -245,7 +246,7 @@ padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:c
 .rule .cnt{top:4px;right:4px;min-width:18px;height:18px;font-size:10.5px;padding:0 5px}
 @media (min-width:520px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<script>(function(){var B="1796133715";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
+<script>(function(){var B="1796284531";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
 if(!/^[0-9]+$/.test(v)||v===B)return;try{if(sessionStorage.getItem("ycn-up")===v)return;sessionStorage.setItem("ycn-up",v)}catch(e){}
 location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
@@ -263,12 +264,12 @@ chk();document.addEventListener("visibilitychange",function(){if(!document.hidde
 <rect x="34" y="50" width="26" height="90" fill="url(#wp)"/><rect x="218" y="44" width="28" height="96" fill="url(#wp)"/><rect x="280" y="56" width="24" height="84" fill="url(#wp)"/>
 <g class="t1"><rect x="84" y="30" width="44" height="112"/><rect x="88" y="24" width="36" height="8"/><rect x="138" y="14" width="50" height="128"/><rect x="143" y="7" width="40" height="9"/><rect x="198" y="34" width="42" height="108" class="t2"/></g>
 <rect x="88" y="34" width="36" height="104" fill="url(#wp)"/><rect x="142.5" y="22.5" width="42" height="117.5" fill="url(#wp1)"/>
-<circle class="glow" cx="160" cy="78.75" r="5"/><rect class="lit" x="158" y="78" width="4" height="1.5" rx=".3"/><rect class="tag" x="106" y="74.5" width="28" height="8.5" rx="4.25"/><text class="tagt" x="120" y="80.9" text-anchor="middle"></text><path class="tag" d="M134 77.5 L138 78.75 L134 80z"/>
-<text class="lb" x="163.5" y="20.5" text-anchor="middle"></text>
+<circle class="glow" cx="160" cy="78.75" r="5"/><rect class="lit" x="158" y="78" width="4" height="1.5" rx=".3"/><rect class="tag" x="106" y="74.5" width="28" height="8.5" rx="4.25"/><text class="tagt" id="hFloor" x="120" y="80.9" text-anchor="middle"></text><path class="tag" d="M134 77.5 L138 78.75 L134 80z"/>
+<text class="lb" id="hBldg" x="163.5" y="20.5" text-anchor="middle"></text>
 <rect class="gr" x="0" y="140" width="360" height="10"/>
 <g class="tr"><circle cx="16" cy="138" r="7"/><circle cx="74" cy="137" r="8"/><circle cx="132" cy="138" r="6"/><circle cx="196" cy="137" r="7"/><circle cx="262" cy="138" r="8"/><circle cx="326" cy="137" r="7"/></g>
 </svg>
-<div class="hero-in"><span class="place"></span><h1>윤호, 채원이네</h1></div>
+<div class="hero-in"><span class="place" id="hPlace"></span><h1>윤호, 채원이네</h1></div>
 </header>
 <div id="loginArea"></div>
 <div id="mainArea" hidden style="display:flex;flex-direction:column;gap:14px">
@@ -294,7 +295,9 @@ window.addEventListener("error",function(e){if(!e.lineno)return;var el=document.
 </script>
 <script>
 (() => {
-const KIDS = [{id:"yunho",name:"윤호",short:"윤호"},{id:"chaewon",name:"채원",short:"채원"}];
+/* 아이 이름·집 정보는 공개 저장소에 두지 않아요. 이름은 서버(설정 시트)에서 받아 이 휴대폰에 기억해요. */
+const KIDS = [{id:"yunho"},{id:"chaewon"}];
+const DEMO = location.hash==="#demo";   // 예시 모드: 서버 없이 가짜 자료로 화면 전체가 동작
 const PARENTS = ["아빠","엄마"];
 const DEFAULT_IMG = {};
 const FRESH_MIN = 10;
@@ -336,9 +339,10 @@ const topSave = () => { hashSave(); if(!topOrigin) return; try{ window.top.postM
 const _set=LS.set, _del=LS.del;
 LS.set=(k,v)=>{ _set(k,v); if(k==="ycn-auth"||k==="ycn-ui") topSave(); };
 LS.del=(k)=>{ _del(k); if(k==="ycn-auth") topSave(); };
+if(DEMO){ LS.get=(k,d)=>d; LS.set=()=>{}; LS.del=()=>{}; }   // 예시 모드는 실제 로그인·기억을 건드리지 않아요
 const saved = LS.get("ycn-ui", {});
 const S = {
-auth: LS.get("ycn-auth", null),
+auth: DEMO ? {who:"parent",name:"아빠",pin:""} : LS.get("ycn-auth", null),
 kid: saved.kid==="chaewon"?"chaewon":"yunho",
 mode: saved.mode||null, self: saved.self||null,
 month: THIS_MONTH, tab: saved.tab||"check",
@@ -367,6 +371,7 @@ const META=(()=>{ const u=navigator.userAgent||""; let dev="기타";
  let via="브라우저"; try{ if(new URLSearchParams(location.search).get("via")==="widget") via="위젯"; else if(navigator.standalone||matchMedia("(display-mode: standalone)").matches) via="홈화면 앱"; }catch(e){}
  return {dev, via}; })();
 function call(action, payload={}){
+if(DEMO) return new Promise(res=>setTimeout(()=>res(demoApi(action,payload)),150));
 return new Promise((resolve,reject)=>{
 if(!window.google?.script?.run){ apiFetch(Object.assign({}, payload, {action, auth:S.auth, meta:META}))
   .then(res=>{ if(res&&res.ok) resolve(res.data); else reject(res||{code:"error",message:"처리하지 못했어요"}); })
@@ -423,8 +428,40 @@ return okUrl(imgUrl(id, true)) || DEFAULT_IMG[key] || "";
 function applyBg(){ const u=photoFor("bg"); const im=$("bgimg"); if(im && u && im.src!==u) im.src=u; }
 
 /* ---------- derived ---------- */
-const kidName = id => S.config?.kids?.[id]?.name || S.pub?.kids?.[id]?.name || KIDS.find(k=>k.id===id)?.name || "";
-const kidShort = id => KIDS.find(k=>k.id===id)?.short || "";
+const kidName = id => S.config?.kids?.[id]?.name || S.pub?.kids?.[id]?.name || LS.get("ycn-names",{})?.[id] || "";
+const kidShort = id => { const n=kidName(id); return n.length>=3 ? n.slice(1) : n; };   // 성 빼고 부르는 이름
+/* 첫 화면 그림의 단지 이름·동·층: 로그인 뒤 서버에서 받아 이 휴대폰에 기억해요 */
+function setHome(h){ h=h||{}; if(h.place||h.bldg||h.floor) LS.set("ycn-home",h);
+const t=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v||""; };
+t("hPlace",h.place); t("hBldg",h.bldg); t("hFloor",h.floor);
+document.querySelectorAll(".hero .tag").forEach(el=>el.style.display=h.floor?"":"none"); }
+setHome(LS.get("ycn-home",null));
+if(DEMO){ const h=document.querySelector(".hero-in h1"); if(h) h.textContent="하준, 서아네"; }
+/* 예시 모드 자료 — 실제 이름·주소는 쓰지 않아요 */
+const DEMO_DB=(()=>{ const T=new Date(), ymd0=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=ymd0(T), month=today.slice(0,7), day=n=>{ const d=new Date(T); d.setDate(Math.max(1,T.getDate()-n)); return ymd0(d); };
+const R=(kid,id,label,amount,o={})=>Object.assign({kid,id,label,amount,ily:false,kidOk:true,max:0,photo:false},o);
+const rules=k=>[R(k,k+"1","정리정돈",3000),R(k,k+"2","책읽기·공부(30분)",1000),R(k,k+"3","분리수거",2000),R(k,k+"4","강아지 산책",3000,{ily:true}),
+R(k,k+"5","설거지",1000),R(k,k+"6","늦잠",-2000),R(k,k+"7","휴대폰 시간 초과",-1000)];
+const kids={yunho:{name:"김하준",base:300000,baseVac:0,photo:"",hasPin:false,rules:rules("yunho")},chaewon:{name:"김서아",base:60000,baseVac:0,photo:"",hasPin:false,rules:rules("chaewon")}};
+let n=0; const E=(kid,ago,ri)=>{ const r=kids[kid].rules[ri]; return {_id:"d"+(++n),kid,date:day(ago),ts:Date.now()-ago*864e5-n*1000,ruleId:r.id,label:r.label,amount:r.amount,memo:"",photo:"",photoHash:"",src:"kid",status:"ok",reason:"",byName:"",reviewer:"",reviewedAt:0}; };
+const entries=[E("yunho",0,0),E("yunho",1,3),E("yunho",2,1),E("yunho",3,5),E("chaewon",0,3),E("chaewon",1,4),E("chaewon",2,0),E("chaewon",4,6)];
+entries[0].status="pending";
+return {today,month,kids,entries,ledger:{},
+home:{place:"햇살마을 아파트",bldg:"101동 · 20층",floor:"12층"},
+bonuses:[{id:"b1",type:"noMinus",label:"이달 벌점 0건",amount:5000,off:false}]}; })();
+function demoApi(a,p){ const D=DEMO_DB;
+if(a==="boot") return {cfg:{kids:Object.fromEntries(Object.entries(D.kids).map(([k,v])=>[k,{name:v.name,photo:"",hasPin:false}])),ily:"",bg:"",hasParentPin:true},today:D.today};
+if(a==="login") return {role:"parent",name:"아빠"};
+if(a==="load"){ const m=p.month||D.month; return {config:{kids:D.kids,bonuses:D.bonuses,vacMonths:"",accounts:{},floorZero:true,momMinus:false,ily:"",bg:"",hasParentPin:true,home:D.home},
+ entries:D.entries.filter(e=>e.date.slice(0,7)===m).sort((x,y)=>y.ts-x.ts),ledger:Object.fromEntries(Object.entries(D.ledger).filter(([k])=>k.endsWith(m))),today:D.today,month:m,me:{role:"parent",name:"아빠"}}; }
+if(a==="addEntry"){ const r=(D.kids[p.kid]?.rules||[]).find(x=>x.id===p.ruleId)||{}; D.entries.push({_id:"d"+Date.now(),kid:p.kid,date:p.date||D.today,ts:Date.now(),ruleId:p.ruleId,label:r.label||"",amount:r.amount||0,memo:p.memo||"",photo:"",photoHash:"",src:p.asKid?"kid":"parent",status:p.asKid?"pending":"ok",reason:"",byName:"",reviewer:"",reviewedAt:0}); return {}; }
+if(a==="review"){ const e=D.entries.find(x=>x._id===p.id); if(e){ e.status=p.decision; e.reason=p.reason||""; } return {}; }
+if(a==="deleteEntry"){ D.entries=D.entries.filter(x=>x._id!==p.id); return {}; }
+if(a==="pay"){ D.ledger[p.kid+"_"+p.month]=Object.assign({kid:p.kid,month:p.month,paid:true,paidAt:D.today,by:"아빠"},p.summary||{}); return {}; }
+if(a==="unpay"){ delete D.ledger[p.kid+"_"+p.month]; return {}; }
+if(a==="access") return {rows:[]};
+return {}; }
 const avHtml = (id, size) => { const u=photoFor(id); return `<span class="av ${id}" ${size?`style="width:${size}px;height:${size}px;font-size:${Math.round(size/2.2)}px"`:""}>${u?`<img src="${esc(u)}" alt="">`:esc(kidShort(id).slice(0,1))}</span>`; };
 const ilyHead = () => { const u=photoFor("ily"); return `<div class="ilyh">${u?`<img src="${esc(u)}" alt="일리">`:""}<h2>일리 돌봄</h2></div>`; };
 const isKid = () => S.mode==="kid";
@@ -955,7 +992,7 @@ if(!needs){ tryLogin(who,name,"").catch(onErr); return; }
 openPin(`${who==="parent"?name:kidName(who)} 비밀번호`, pin=>tryLogin(who,name,pin));
 }
 function logout(msg){
-LS.del("ycn-auth"); S.auth=null; S.mode=null; S.self=null; S.config=null; S.ent={yunho:null,chaewon:null}; S.loaded=false; remember(); closeSheet();
+LS.del("ycn-auth"); LS.del("ycn-home"); S.auth=null; S.mode=null; S.self=null; S.config=null; S.ent={yunho:null,chaewon:null}; S.loaded=false; remember(); closeSheet();
 render(); if(msg) toast(msg); boot();
 }
 function setMode(mode, self){
@@ -1001,7 +1038,7 @@ try{
 const d = await call("load",{month});
 if(seq!==loadSeq) return;
 TODAY=d.today; THIS_MONTH=TODAY.slice(0,7);
-S.config=d.config; S.ledger=d.ledger||{};
+S.config=d.config; S.ledger=d.ledger||{}; setHome(d.config?.home);
 S.ent={yunho:[],chaewon:[]}; for(const e of d.entries||[]) (S.ent[e.kid] ||= []).push(e);
 S.loaded=true; S.loadNote="";
 loadAdj(month);
@@ -1013,7 +1050,7 @@ S.loadNote=e?.message||"불러오지 못했어요"; if(!silent) toast(S.loadNote
 if(!sheetOpen()){ if(!bg||!editing()) render(); } else if(isKid()) renderChecks();
 }
 async function boot(){
-try{ const d=await call("boot"); S.pub=d.cfg; TODAY=d.today; THIS_MONTH=TODAY.slice(0,7); if(!S.auth) S.month=THIS_MONTH; }
+try{ const d=await call("boot"); S.pub=d.cfg; LS.set("ycn-names",Object.fromEntries(KIDS.map(k=>[k.id,d.cfg?.kids?.[k.id]?.name||""]))); TODAY=d.today; THIS_MONTH=TODAY.slice(0,7); if(!S.auth) S.month=THIS_MONTH; }
 catch(e){ S.loadNote=e?.message||"서버에 연결하지 못했어요"; if(!S.auth){ $("loginArea").innerHTML=`<div class="card empty">${esc(S.loadNote)}</div>`; return; } }
 render();
 }

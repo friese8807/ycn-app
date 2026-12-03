@@ -259,7 +259,9 @@ function load_(month, me, st) {
   return {
     config: { kids: kids, bonuses: bonuses, vacMonths: String(st.vacMonths || ''),
       accounts: me.role === 'parent' ? accounts_(st) : {}, floorZero: st.floorZero === '' || st.floorZero == null ? true : bool_(st.floorZero), momMinus: bool_(st.momMinus),
-      ily: String(st.photo_ily || ''), bg: String(st.photo_bg || ''), hasParentPin: !!st.parentPinHash },
+      ily: String(st.photo_ily || ''), bg: String(st.photo_bg || ''), hasParentPin: !!st.parentPinHash,
+      /* 단지 이름·동·층은 공개 저장소에 두지 않고 설정 시트(home_*)에서 로그인한 사람에게만 보내요 */
+      home: { place: String(st.home_place || ''), bldg: String(st.home_bldg || ''), floor: String(st.home_floor || '') } },
     entries: ents, ledger: led, today: today_(), month: month, me: me
   };
 }
