@@ -246,7 +246,7 @@ padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:c
 .rule .cnt{top:4px;right:4px;min-width:18px;height:18px;font-size:10.5px;padding:0 5px}
 @media (min-width:520px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<script>(function(){var B="1796284531";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
+<script>(function(){var B="1796473360";function chk(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=(v||"").trim();
 if(!/^[0-9]+$/.test(v)||v===B)return;try{if(sessionStorage.getItem("ycn-up")===v)return;sessionStorage.setItem("ycn-up",v)}catch(e){}
 location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
@@ -453,7 +453,7 @@ bonuses:[{id:"b1",type:"noMinus",label:"이달 벌점 0건",amount:5000,off:fals
 function demoApi(a,p){ const D=DEMO_DB;
 if(a==="boot") return {cfg:{kids:Object.fromEntries(Object.entries(D.kids).map(([k,v])=>[k,{name:v.name,photo:"",hasPin:false}])),ily:"",bg:"",hasParentPin:true},today:D.today};
 if(a==="login") return {role:"parent",name:"아빠"};
-if(a==="load"){ const m=p.month||D.month; return {config:{kids:D.kids,bonuses:D.bonuses,vacMonths:"",accounts:{},floorZero:true,momMinus:false,ily:"",bg:"",hasParentPin:true,home:D.home},
+if(a==="load"){ const m=p.month||D.month; return {pushCount:{parent:1,chaewon:1},config:{kids:D.kids,bonuses:D.bonuses,vacMonths:"",accounts:{},floorZero:true,momMinus:false,ily:"",bg:"",hasParentPin:true,home:D.home},
  entries:D.entries.filter(e=>e.date.slice(0,7)===m).sort((x,y)=>y.ts-x.ts),ledger:Object.fromEntries(Object.entries(D.ledger).filter(([k])=>k.endsWith(m))),today:D.today,month:m,me:{role:"parent",name:"아빠"}}; }
 if(a==="addEntry"){ const r=(D.kids[p.kid]?.rules||[]).find(x=>x.id===p.ruleId)||{}; D.entries.push({_id:"d"+Date.now(),kid:p.kid,date:p.date||D.today,ts:Date.now(),ruleId:p.ruleId,label:r.label||"",amount:r.amount||0,memo:p.memo||"",photo:"",photoHash:"",src:p.asKid?"kid":"parent",status:p.asKid?"pending":"ok",reason:"",byName:"",reviewer:"",reviewedAt:0}); return {}; }
 if(a==="review"){ const e=D.entries.find(x=>x._id===p.id); if(e){ e.status=p.decision; e.reason=p.reason||""; } return {}; }
@@ -762,7 +762,12 @@ function pushHTML(){
  else if(S.push==="on" && owner && owner!==me) body=`<p class="note">이 휴대폰은 지금 <b>${esc(owner)}</b> 알림을 받고 있어요.</p><div class="inline" style="justify-content:center"><button class="ib solid" data-pushon="1">${esc(me)} 알림으로 바꾸기</button><button class="ib" data-pushoff="1">알림 끄기</button></div>`;
  else if(S.push==="on") body=`<p class="note">🔔 알림이 켜져 있어요. ${what}</p><div class="inline" style="justify-content:center"><button class="ib" data-pushtest="1">시험 알림 보내기</button><button class="ib" data-pushoff="1">알림 끄기</button></div>`;
  else body=`<p class="note">${what}</p><button class="btn" data-pushon="1">🔔 알림 켜기</button>`;
- return `<section class="group"><h2>알림</h2>${body}</section>`;
+ /* 부모 화면: 아이 휴대폰마다 알림이 켜져 있는지 (서버가 알려 준 등록 수) */
+ let kidsLine="";
+ if(!kid && S.pushCount) kidsLine=`<div class="card" style="margin-top:8px">${KIDS.map(k=>{ const on=(S.pushCount[k.id]||0)>0;
+  return `<div class="srow" style="align-items:center"><span style="display:inline-flex;align-items:center;gap:8px">${avHtml(k.id,24)}${esc(kidShort(k.id))} 휴대폰</span><span class="num ${on?"plus":"minus"}" style="white-space:nowrap">${on?"🔔 알림 켜짐":"알림 꺼져 있어요"}</span></div>`; }).join("")}
+  ${KIDS.some(k=>!(S.pushCount[k.id]>0))?`<p class="note" style="padding:8px 4px 2px">꺼진 아이는 <b>아이 휴대폰</b>에서 아이로 로그인해 설정 → 알림 켜기를 눌러야 해요.</p>`:""}</div>`;
+ return `<section class="group"><h2>알림</h2>${body}${kidsLine}</section>`;
 }
 function b64u8(s){ s=s.replace(/-/g,"+").replace(/_/g,"/"); const r=atob(s+"===".slice((s.length+3)%4)); return Uint8Array.from(r,c=>c.charCodeAt(0)); }
 async function pushOn(){
@@ -1038,7 +1043,7 @@ try{
 const d = await call("load",{month});
 if(seq!==loadSeq) return;
 TODAY=d.today; THIS_MONTH=TODAY.slice(0,7);
-S.config=d.config; S.ledger=d.ledger||{}; setHome(d.config?.home);
+S.config=d.config; S.ledger=d.ledger||{}; S.pushCount=d.pushCount||null; setHome(d.config?.home);
 S.ent={yunho:[],chaewon:[]}; for(const e of d.entries||[]) (S.ent[e.kid] ||= []).push(e);
 S.loaded=true; S.loadNote="";
 loadAdj(month);

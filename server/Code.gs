@@ -262,7 +262,9 @@ function load_(month, me, st) {
       ily: String(st.photo_ily || ''), bg: String(st.photo_bg || ''), hasParentPin: !!st.parentPinHash,
       /* 단지 이름·동·층은 공개 저장소에 두지 않고 설정 시트(home_*)에서 로그인한 사람에게만 보내요 */
       home: { place: String(st.home_place || ''), bldg: String(st.home_bldg || ''), floor: String(st.home_floor || '') } },
-    entries: ents, ledger: led, today: today_(), month: month, me: me
+    entries: ents, ledger: led, today: today_(), month: month, me: me,
+    /* 부모 화면에 '아이 휴대폰 알림 켜짐/꺼짐' 표시용: 사람별 등록된 휴대폰 수만 (알림 주소는 보내지 않음) */
+    pushCount: me.role === 'parent' ? pushRows_().reduce(function (o, x) { o[x.who] = (o[x.who] || 0) + 1; return o; }, {}) : {}
   };
 }
 
