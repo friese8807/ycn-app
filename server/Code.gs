@@ -15,6 +15,33 @@ const COLS = {
 const KIDS = ['yunho', 'chaewon'];
 const PHOTO_KEYS = ['photo_yunho', 'photo_chaewon', 'photo_ily', 'photo_bg'];
 
+/* 속도(2026-12, 올포오션과 같은 방법): Utilities.formatDate 는 부를 때마다 구글 서버를 거쳐 느리다(목록 수백 줄이면 수십 초).
+   1990년 이후 한국 시각은 늘 UTC+9 라 계산으로 바로 만들고, 그 전(시트의 '시각만' 칸 = 1899-12-30)이나 처음 보는 형식은 Utilities 로 하고 결과를 기억한다 */
+var kstF0_ = {};
+function kstFmt_(d, f) {
+  var t = (d instanceof Date ? d : new Date(d)).getTime();
+  if (t > 6.3e11) {
+    var z = new Date(t + 324e5), x = z.toISOString(), Y = x.slice(0, 4), M = x.slice(5, 7), D = x.slice(8, 10), h = x.slice(11, 13), m = x.slice(14, 16), s = x.slice(17, 19);
+    switch (f) {
+      case 'yyyy-MM-dd': return Y + '-' + M + '-' + D;
+      case 'yyyyMMdd': return Y + M + D;
+      case 'yyyyMMddHHmm': return Y + M + D + h + m;
+      case 'yyyy-MM-dd HH:mm': return Y + '-' + M + '-' + D + ' ' + h + ':' + m;
+      case 'yyyy-MM-dd HH:mm:ss': return Y + '-' + M + '-' + D + ' ' + h + ':' + m + ':' + s;
+      case "yyyy-MM-dd'T'HH:mm": return Y + '-' + M + '-' + D + 'T' + h + ':' + m;
+      case "yyyy-MM-dd'T'HH:mm:ss": return Y + '-' + M + '-' + D + 'T' + h + ':' + m + ':' + s;
+      case 'MM/dd HH:mm': return M + '/' + D + ' ' + h + ':' + m;
+      case 'MM-dd HH:mm': return M + '-' + D + ' ' + h + ':' + m;
+      case 'HH:mm': return h + ':' + m;
+      case 'HH:mm:ss': return h + ':' + m + ':' + s;
+      case 'H': return String(+h);
+      case 'u': return String(z.getUTCDay() || 7);
+    }
+  }
+  var k = f + '|' + t;
+  return kstF0_[k] || (kstF0_[k] = Utilities.formatDate(new Date(t), 'Asia/Seoul', f));
+}
+
 function doGet() {
   // 앱 화면은 github.io에서 열어요. 이 주소로 들어오면 그쪽으로 안내만 해요.
   var url = 'https://friese8807.github.io/ycn-app/';
@@ -62,7 +89,8 @@ function appFile_() {
 
 /* ---------- sheet helpers ---------- */
 function book_() { return SpreadsheetApp.getActiveSpreadsheet(); }
-function tz_() { return book_().getSpreadsheetTimeZone() || 'Asia/Seoul'; }
+var tz0_ = null;   // 시트 시간대는 한 번만 묻는다(부를 때마다 서버를 거쳐 느림)
+function tz_() { return tz0_ || (tz0_ = book_().getSpreadsheetTimeZone() || 'Asia/Seoul'); }
 function sheet_(key) {
   const name = SH[key];
   let sh = book_().getSheetByName(name);
@@ -79,7 +107,7 @@ function values_(key) {
   return v.slice(1).map(function (r, i) { return { r: r, row: i + 2 }; }).filter(function (x) { return String(x.r[0]) !== ''; });
 }
 function dstr_(x, fmt) {
-  if (x instanceof Date) return Utilities.formatDate(x, tz_(), fmt || 'yyyy-MM-dd');
+  if (x instanceof Date) return (tz_() === 'Asia/Seoul' ? kstFmt_(x, fmt || 'yyyy-MM-dd') : Utilities.formatDate(x, tz_(), fmt || 'yyyy-MM-dd'));
   return String(x == null ? '' : x);
 }
 function bool_(x) { return x === true || String(x).toUpperCase() === 'TRUE'; }
@@ -87,7 +115,7 @@ function safe_(s, n) {
   s = String(s == null ? '' : s).slice(0, n || 200);
   return /^[=+\-@]/.test(s) ? ' ' + s : s;   // 수식 주입 방지
 }
-function today_() { return Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd'); }
+function today_() { return (tz_() === 'Asia/Seoul' ? kstFmt_(new Date(), 'yyyy-MM-dd') : Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd')); }
 function fail_(code, msg) { return new Error(code + '|' + msg); }
 
 /* ---------- settings ---------- */
@@ -227,7 +255,7 @@ function logAccess_(req, me) {
     cache.put(ck, '1', 600);
     const sh = sheet_('ACC');
     sh.insertRowBefore(2);
-    sh.getRange(2, 1, 1, 5).setValues([[Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm:ss'), who === 'parent' ? '부모' : '아이', safe_(me.name, 20), via, dev]]);
+    sh.getRange(2, 1, 1, 5).setValues([[(tz_() === 'Asia/Seoul' ? kstFmt_(new Date(), 'yyyy-MM-dd HH:mm:ss') : Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm:ss')), who === 'parent' ? '부모' : '아이', safe_(me.name, 20), via, dev]]);
     if (sh.getLastRow() > 3001) sh.deleteRows(3002, sh.getLastRow() - 3001);
   } catch (e) {}
 }
@@ -504,7 +532,7 @@ function pushSub_(req, me) {
   var ep = String(req.endpoint || '');
   if (!/^https:\/\/[^\s]{10,900}$/.test(ep)) throw fail_('bad', '알림 주소가 올바르지 않아요');
   delPushRow_(ep);
-  sheet_('PUSH').appendRow([ep, me.kid || 'parent', safe_(me.name, 20), Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm')]);
+  sheet_('PUSH').appendRow([ep, me.kid || 'parent', safe_(me.name, 20), (tz_() === 'Asia/Seoul' ? kstFmt_(new Date(), 'yyyy-MM-dd HH:mm') : Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm'))]);
   return {};
 }
 function msgKey_(ep) { return 'pm_' + big_(sha_(String(ep))).toString(16); }
@@ -535,4 +563,4 @@ function pushTo_(st, match, title, body) {
   } catch (e) { out.push('오류 ' + e); if (targets[0]) note_(targets[0].row, '오류 ' + e); }
   return out;
 }
-function note_(row, txt) { try { sheet_('PUSH').getRange(row, 5).setValue(Utilities.formatDate(new Date(), tz_(), 'MM-dd HH:mm') + ' ' + txt); } catch (e) {} }
+function note_(row, txt) { try { sheet_('PUSH').getRange(row, 5).setValue((tz_() === 'Asia/Seoul' ? kstFmt_(new Date(), 'MM-dd HH:mm') : Utilities.formatDate(new Date(), tz_(), 'MM-dd HH:mm')) + ' ' + txt); } catch (e) {} }
